@@ -2,6 +2,8 @@
 
 Run six scenarios in a published yeast metabolism model to see how an oxygen-uptake limit changes the highest feasible growth rate. Then inspect the range of reaction rates, or fluxes, compatible with that growth. Two flux patterns can support the same growth rate.
 
+[Read the six outcomes](results/scenarios.csv) · [Interpret the results](#example-results) · [Run the workbench](#quick-start)
+
 ## Why this project
 
 This supports [From biological measurements to better experiments](https://github.com/TheThunda01/TheThunda01/blob/main/PROJECT_GUIDE.md) by examining how constraints shape model conclusions and why one numerical solution may leave alternative explanations open.
@@ -48,6 +50,8 @@ Git attributes preserve the exact source-file bytes and LF line endings needed b
 ## Example results
 
 With the glucose uptake cap held at 1, lowering the oxygen uptake cap from 1000 to 1 reduces the modeled growth optimum from **0.0811 to 0.0420 h⁻¹**. The caps are in millimoles per gram of dry cell weight per hour. Compare the rows `aerobic_reference` and `oxygen_1` in the [scenario table](results/scenarios.csv).
+
+**Why is one growth value blank?** Look at the last row, `no_glucose_diagnostic`. Its uptake cap is a numeric zero, an input to the model. Its status is `infeasible`, meaning no solution satisfies every constraint. The growth field is empty because the solver could not report an optimum. Replacing that blank with zero would imply a feasible solution with zero growth.
 
 **Table 1. Where to inspect each part of the result.**
 
