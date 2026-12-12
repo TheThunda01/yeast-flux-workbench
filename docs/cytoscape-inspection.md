@@ -50,4 +50,4 @@ The bundled [import verification](../examples/cytoscape/import-verification.json
 - FVA nodes retain the requested/effective growth floor, slack and artificial-cap flag. Marginal endpoints from different reactions need not occur together and are not confidence limits.
 - The drawing preserves reaction/metabolite incidence, not a pairwise metabolite clique. Metabolites outside the displayed neighborhood and omitted reactions remain part of the optimization constraints.
 
-This visualization adds no kinetic rates, regulatory claims, dynamic behavior, or experimental validation. The model remains [yeast-GEM v9.1.1 under CC BY 4.0](../data/README.md); derived network exports retain that attribution. The exporter and verification code were written for this repository with AI assistance.
+This visualization adds no kinetic rates, regulatory claims, dynamic behavior, or experimental validation. The model remains [yeast-GEM v9.1.1 under CC BY 4.0](../data/README.md); derived network exports retain that attribution. The [import record](../examples/cytoscape/import-verification.json) documents the fields checked after import.

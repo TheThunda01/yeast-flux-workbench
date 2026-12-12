@@ -50,4 +50,4 @@ Independent experimental comparison, loop-aware analysis, broader medium audits 
 
 ## Limits of this review
 
-The terms were chosen for this narrow project, not independently validated as a comprehensive search strategy. Screening was by one AI-assisted workflow, with no registered protocol, formal risk-of-bias assessment or quantitative literature synthesis. Two retained papers were abstract-only. Relevant full-text sections were appraised rather than every downstream result. Official repository descriptions and numerical smoke tests establish provenance/tractability, not external predictive validity.
+The [search log](search-log.json) records one screening process with no independent second screen. The search terms were specific to this project. The review had no registered protocol, formal risk-of-bias assessment or quantitative synthesis. Two retained papers were assessed from abstracts alone. For the other four, review focused on the sections relevant to the model and its limitations. Repository records and numerical checks cannot establish predictive accuracy against experimental data.

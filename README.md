@@ -1,12 +1,12 @@
 # Yeast flux workbench
 
-Run six scenarios in a published yeast metabolism model to see how an oxygen-uptake limit changes the highest feasible growth rate. Then inspect the range of reaction rates, or fluxes, compatible with that growth. Two flux patterns can support the same growth rate.
+Five of the [six saved scenarios](results/scenarios.csv) have a numerical growth estimate. The sixth has a blank. In this example, the solver could find no solution satisfying all the model constraints. A zero would have a different meaning.
 
 [Read the six outcomes](results/scenarios.csv) · [Interpret the results](#example-results) · [Run the workbench](#quick-start)
 
 ## Why this project
 
-This supports [From biological measurements to better experiments](https://github.com/TheThunda01/TheThunda01/blob/main/PROJECT_GUIDE.md) by examining how constraints shape model conclusions and why one numerical solution may leave alternative explanations open.
+How much does a single result tell us about the model behind it? The [scenario table](results/scenarios.csv) records whether each problem has a solution. The [flux ranges](results/fva.csv) show how much individual reaction rates can vary under the stated constraints. These are model outputs. The [portfolio guide](https://github.com/TheThunda01/TheThunda01/blob/main/PROJECT_GUIDE.md) places them alongside other examples of uncertainty in model interpretation.
 
 Figure 1 follows the calculation from nutrient uptake to the biomass drain that the solver maximizes. Every feasible solution must balance the modeled metabolites and respect the bounds on each reaction. The [biology guide](docs/biology-and-concepts.md) explains what that bookkeeping represents.
 
@@ -22,7 +22,7 @@ Figure 1 follows the calculation from nutrient uptake to the biomass drain that 
 - Checks mass balance, bounds and primal–dual agreement; independently checks saved flux vectors and re-solves optima/ranges using another HiGHS algorithm.
 - Exports a Cytoscape reaction/metabolite neighborhood with exact stoichiometry, one saved feasible flux vector and explicitly requested versus missing FVA attributes.
 
-Flux balance analysis (FBA) finds an optimum; flux variability analysis (FVA) finds each selected reaction’s permitted minimum and maximum at a specified growth requirement. Primal–dual agreement compares the optimization problem with its mathematical bounding counterpart.
+[Flux balance analysis (FBA)](https://pubmed.ncbi.nlm.nih.gov/20212490/) gives the best feasible value of a chosen objective. [Flux variability analysis (FVA)](https://pubmed.ncbi.nlm.nih.gov/36536290/) gives a permitted range for each selected reaction under a stated requirement. The [numerical checks](docs/methods.md#numerical-checks-and-failure-behavior) compare the reported solution with a mathematical bound on the objective.
 
 The source is [Zhang et al.’s (2024) community-curated Yeast9](https://doi.org/10.1038/s44320-024-00060-7), pinned to [release v9.1.1](https://github.com/SysBioChalmers/yeast-GEM/releases/tag/v9.1.1). No gene engineering, new organism model, or experimental validation is claimed.
 
@@ -51,7 +51,15 @@ Git attributes preserve the exact source-file bytes and LF line endings needed b
 
 With the glucose uptake cap held at 1, lowering the oxygen uptake cap from 1000 to 1 reduces the modeled growth optimum from **0.0811 to 0.0420 h⁻¹**. The caps are in millimoles per gram of dry cell weight per hour. Compare the rows `aerobic_reference` and `oxygen_1` in the [scenario table](results/scenarios.csv).
 
-**Why is one growth value blank?** Look at the last row, `no_glucose_diagnostic`. Its uptake cap is a numeric zero, an input to the model. Its status is `infeasible`, meaning no solution satisfies every constraint. The growth field is empty because the solver could not report an optimum. Replacing that blank with zero would imply a feasible solution with zero growth.
+### How to read a zero, a blank and an omitted range
+
+| What you see | Where to find it | Interpretation |
+| --- | --- | --- |
+| `0` in an input column | [Last scenario](results/scenarios.csv), `glucose_uptake_cap` | A specified numerical constraint. |
+| Blank `growth` | Same row, `status = infeasible` | No feasible solution exists under those constraints. There is no growth optimum to report. |
+| `fva_status = not_requested` | [Reaction attributes](examples/cytoscape/reaction-attributes.csv) | The analysis did not request a range for that reaction. It makes no claim about whether the flux is zero. |
+
+Of the 18 reactions in the [network](examples/cytoscape/fva-neighborhood.cyjs), six have ranges and twelve have no range requested. The [inspection guide](docs/cytoscape-inspection.md#read-the-graph-correctly) explains how those fields appear in Cytoscape.
 
 **Table 1. Where to inspect each part of the result.**
 
@@ -75,7 +83,7 @@ Figures 2 and 3 answer different questions: how the optimum changes under oxygen
 
 Each plotted interval describes one reaction's feasible range. Endpoints from different reactions need not occur in the same solution.
 
-The [Cytoscape inspection guide](docs/cytoscape-inspection.md) adds an editable network of 18 reactions and 34 metabolites around the six FVA reactions. Its 54 edges come directly from the pinned stoichiometric matrix. It labels missing ranges explicitly and keeps forward reaction direction separate from the sign of a saved flux.
+The [network preview](examples/cytoscape/network-preview.png) shows 18 reactions, 34 metabolites and 54 connections. The direction of an arrow follows the equation’s forward direction. The signed value in `fba_flux` records the direction of the saved solution.
 
 ## Practical use and limitations
 
@@ -87,7 +95,7 @@ Lowering oxygen alone does not create a complete anaerobic model. These results 
 
 ## Documentation
 
-The [21 October 2026 maintenance and scientific review](docs/review-2026-10-21.md) records the latest checks and their limits. Earlier review records remain available below.
+The [21 October 2026 review](docs/review-2026-10-21.md) records the checks completed on that date.
 
 | Guide | Purpose |
 | --- | --- |
@@ -103,7 +111,7 @@ Definitions and interpretation: [glossary](docs/glossary.md), [assumptions](docs
 
 ## Development and reuse
 
-Twenty tests cover known toy optima/ranges, unsigned objective handling, infeasible/unbounded problems, input mistakes, source corruption, residuals, full-model verification, stoichiometric network exports, and native-import attribute and endpoint checks. Continuous integration (CI) runs tests, the analysis and the result checker. This is AI-assisted original analysis code, with explicit literature and upstream attribution.
+The [solver tests](tests/test_flux.py) cover known optima, infeasible and unbounded problems, damaged inputs and numerical residuals. The [network tests](tests/test_cytoscape_export.py) check exported attributes and edge endpoints. [Continuous integration](.github/workflows/checks.yml) runs the tests, repeats the analysis and verifies the results.
 
 Original code is [MIT licensed](LICENSE). The model and its medium definition retain [CC BY 4.0 attribution](data/UPSTREAM_LICENSE.md); the MIT license does not replace those terms.
 
